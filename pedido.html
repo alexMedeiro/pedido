@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quer namorar comigo?</title>
+<style>
+  * {margin: 0; padding: 0; box-sizing: border-box; font-family: "Poppins", sans-serif;}
+  body {
+    background: linear-gradient(135deg, #ffafbd, #ffc3a0);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow-x: hidden;
+  }
+  .container {
+    text-align: center;
+    padding: 20px;
+    width: 90%;
+    max-width: 400px;
+    background: rgba(255,255,255,0.2);
+    border-radius: 20px;
+    box-shadow: 0 0 15px rgba(255,255,255,0.5);
+    backdrop-filter: blur(10px);
+    animation: fadeIn 1s ease-in-out;
+  }
+  h1 { color: #fff; font-size: 1.8rem; margin-bottom: 20px; animation: pulse 2s infinite; }
+  button {
+    background: white;
+    color: #ff5e7d;
+    border: none;
+    padding: 12px 25px;
+    margin: 10px;
+    border-radius: 25px;
+    font-size: 1.1rem;
+    transition: all 0.3s ease;
+    cursor: pointer;
+    width: 45%;
+  }
+  button:hover { background: #ff5e7d; color: white; transform: scale(1.05);}
+  .hidden { display: none; }
+  .timeline { margin-top: 20px; color: white; font-size: 1rem; }
+  .sad { font-size: 3rem; animation: shake 1s ease-in-out infinite; }
+  .photo-section { margin-top: 20px; }
+  input[type="file"] { display: block; margin: 10px auto; }
+  img { margin-top: 10px; width: 100%; max-width: 250px; border-radius: 15px; border: 2px solid white; display: none; }
+  
+  @keyframes fadeIn { from {opacity: 0; transform: translateY(30px);} to {opacity:1; transform: translateY(0);} }
+  @keyframes pulse {0%,100%{transform: scale(1);}50%{transform: scale(1.05);}}
+  @keyframes shake {0%,100%{transform: translateX(0);}25%{transform:translateX(-5px);}75%{transform:translateX(5px);}}
+
+  @media (max-width: 480px) {
+    h1 { font-size: 1.5rem; }
+    button { font-size: 1rem; padding: 10px; width: 40%; }
+  }
+</style>
+</head>
+<body>
+
+<div class="container" id="pergunta">
+  <h1>Quer namorar comigo? 💞</h1>
+  <button onclick="mostrarSim()">Sim 💘</button>
+  <button onclick="mostrarNao()">Não 😢</button>
+</div>
+
+<div class="container hidden" id="respostaSim">
+  <h1>Hoje começa nossa história juntos 💖</h1>
+  <div class="timeline" id="dataHora"></div>
+  <div class="photo-section">
+    <p>Coloque uma foto nossa 📸</p>
+    <input type="file" accept="image/*" id="fotoInput" capture="camera">
+    <img id="fotoPreview" alt="Nossa foto">
+  </div>
+  <button onclick="voltar()">Voltar ❤️</button>
+</div>
+
+<div class="container hidden" id="respostaNao">
+  <h1 class="sad">😔</h1>
+  <p style="color:white; margin-top:10px;">Poxa... eu só queria te fazer feliz 💔</p>
+  <button onclick="voltar()">Voltar</button>
+</div>
+
+<script>
+function mostrarSim() {
+  document.getElementById("pergunta").classList.add("hidden");
+  document.getElementById("respostaSim").classList.remove("hidden");
+
+  const agora = new Date();
+  const dataFormatada = agora.toLocaleDateString('pt-BR', { day:'2-digit', month:'long', year:'numeric' });
+  const horaFormatada = agora.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+
+  document.getElementById("dataHora").innerHTML = `🕒 ${dataFormatada} às ${horaFormatada}`;
+}
+
+function mostrarNao() {
+  document.getElementById("pergunta").classList.add("hidden");
+  document.getElementById("respostaNao").classList.remove("hidden");
+}
+
+function voltar() {
+  document.getElementById("pergunta").classList.remove("hidden");
+  document.getElementById("respostaSim").classList.add("hidden");
+  document.getElementById("respostaNao").classList.add("hidden");
+}
+
+// Preview de foto para celular
+const inputFoto = document.getElementById("fotoInput");
+const preview = document.getElementById("fotoPreview");
+
+inputFoto.addEventListener("change", () => {
+  const file = inputFoto.files[0];
+  if(file){
+    const reader = new FileReader();
+    reader.onload = e => {
+      preview.src = e.target.result;
+      preview.style.display = "block";
+      preview.style.opacity = 0;
+      let op = 0;
+      const fade = setInterval(() => {
+        if(op >= 1){ clearInterval(fade); }
+        preview.style.opacity = op;
+        op += 0.05;
+      }, 30);
+    };
+    reader.readAsDataURL(file);
+  }
+});
+</script>
+
+</body>
+</html>
